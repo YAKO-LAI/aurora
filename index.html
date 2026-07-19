@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>北歐德國行程 總表查詢</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap');
+
+  :root{
+    --ink:#0f1b2b;
+    --paper:#eef1ea;
+    --card:#ffffff;
+    --line:#d8ddd1;
+    --brass:#a9762f;
+    --brass-deep:#7d5620;
+    --sea:#2c5a63;
+    --sea-deep:#1a3b42;
+    --muted:#5b6a63;
+    --stamp:#b3492f;
+    --olive:#5c6b3f;
+    --olive-deep:#404a2c;
+    --risk-hi:#b3492f;
+    --risk-mid:#a9762f;
+    --risk-lo:#3f7d5c;
+    --font: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(169,118,47,0.07), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(44,90,99,0.08), transparent 45%);
+    color:var(--ink);
+    font-family:var(--font);
+    min-height:100vh;
+    padding:32px 18px 80px;
+  }
+  .wrap{max-width:1180px;margin:0 auto;}
+  * { font-family: var(--font) !important; }
+
+  header{
+    border-bottom:2px solid var(--ink);
+    padding-bottom:22px;
+    margin-bottom:22px;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:16px;
+  }
+  .eyebrow{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.22em;
+    text-transform:uppercase;
+    color:var(--brass-deep);
+    margin-bottom:6px;
+  }
+  h1{
+    font-weight:900;
+    font-size:clamp(26px,4.4vw,42px);
+    margin:0;
+    line-height:1.15;
+    letter-spacing:-0.01em;
+  }
+  h1 em{font-style:normal;font-weight:400;color:var(--sea-deep);}
+  .route-summary{
+    font-size:12.5px;
+    color:var(--muted);
+    text-align:right;
+    line-height:1.7;
+  }
+  .route-summary b{color:var(--ink);}
+  .route-summary .budget{
+    display:inline-block;margin-top:6px;
+    font-size:15px; font-weight:700; color:var(--stamp);
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+    border-bottom:1.5px solid var(--line);
+    padding-bottom:0;
+  }
+  .tab-btn{
+    font-size:13px;
+    font-weight:500;
+    letter-spacing:.02em;
+    padding:11px 16px;
+    background:transparent;
+    border:none;
+    border-bottom:3px solid transparent;
+    color:var(--muted);
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .tab-btn:hover{color:var(--ink);}
+  .tab-btn.active{color:var(--sea-deep);border-bottom-color:var(--stamp);font-weight:700;}
+
+  .panel{display:none;}
+  .panel.active{display:block;animation:fadein .25s ease;}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+  /* Controls */
+  .controls{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:20px;
+    align-items:center;
+  }
+  .search-box{position:relative;flex:1 1 240px;}
+  .search-box input{
+    width:100%;
+    padding:12px 14px 12px 38px;
+    border:1.5px solid var(--ink);
+    background:var(--card);
+    font-size:14px;
+    color:var(--ink);
+    outline:none;
+    border-radius:2px;
+  }
+  .search-box input:focus{border-color:var(--sea);box-shadow:0 0 0 3px rgba(44,90,99,0.12);}
+  .search-box::before{
+    content:"⌕";
+    position:absolute;left:12px;top:50%;transform:translateY(-50%);
+    font-size:16px;color:var(--muted);
+  }
+  .chip{
+    font-size:12px;
+    font-weight:500;
+    padding:9px 14px;
+    border:1.5px solid var(--ink);
+    background:var(--card);
+    color:var(--ink);
+    cursor:pointer;
+    border-radius:2px;
+    transition:all .15s ease;
+    white-space:nowrap;
+  }
+  .chip:hover{background:var(--ink);color:var(--paper);}
+  .chip.active{background:var(--sea-deep);border-color:var(--sea-deep);color:#fff;}
+
+  /* Timeline shared */
+  .timeline{position:relative;}
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left:19px;top:8px;bottom:8px;
+    width:2px;
+    background:repeating-linear-gradient(to bottom, var(--brass) 0 6px, transparent 6px 12px);
+  }
+  @media (max-width:640px){.timeline::before{left:13px;}}
+
+  /* ---- Daily plan cards ---- */
+  .day-card{
+    position:relative;
+    margin-left:48px;
+    margin-bottom:20px;
+    background:var(--card);
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    box-shadow:5px 5px 0 rgba(15,27,43,0.06);
+    overflow:hidden;
+  }
+  @media (max-width:640px){.day-card{margin-left:34px;}}
+  .day-card.hidden{display:none;}
+
+  .day-node{
+    position:absolute;left:-48px;top:20px;
+    width:38px;height:38px;
+    background:var(--sea-deep);
+    color:#fff;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    font-size:11px;
+    border:2px solid var(--paper);
+    box-shadow:0 0 0 2px var(--sea-deep);
+    text-align:center;
+    line-height:1.15;
+  }
+  @media (max-width:640px){.day-node{left:-34px;width:26px;height:26px;font-size:9px;top:18px;}}
+
+  .day-head{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
+    padding:16px 20px;
+    background:#f7f6f0;
+    border-bottom:1px dashed var(--line);
+  }
+  .day-date{font-size:12px;font-weight:700;color:var(--sea-deep);letter-spacing:.03em;margin-bottom:3px;}
+  .day-title{font-weight:700;font-size:17.5px;}
+  .day-loc{font-size:11.5px;color:var(--muted);margin-top:3px;}
+  .day-loc a{color:var(--muted);}
+  .day-events{text-align:right;}
+  .event-tag{
+    display:inline-block;
+    font-size:10px;font-weight:700;letter-spacing:.03em;
+    padding:3px 9px;margin:2px 0 2px 4px;
+    border-radius:20px;background:var(--brass-deep);color:#fff;
+  }
+  .event-tag.stay{background:var(--sea-deep);}
+  .event-tag a{color:#fff;text-decoration:none;}
+
+  .day-body{padding:16px 20px 18px;}
+  .section-label{
+    font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);
+    margin:14px 0 8px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .section-label:first-child{margin-top:0;}
+  .section-label .ico{font-size:13px;}
+
+  .hotel-line{
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;
+    padding:10px 12px;
+    background:#eef2f5;
+    border-left:3px solid var(--sea);
+    border-radius:2px;
+    font-size:13px;
+    margin-bottom:4px;
+  }
+  .hotel-line b{font-weight:700;}
+
+  .meal-list{display:flex;flex-direction:column;gap:8px;}
+  .meal-item{
+    padding:10px 12px;
+    background:#faf9f4;
+    border-left:3px solid var(--brass);
+    border-radius:2px;
+  }
+  .meal-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;}
+  .meal-tag{
+    font-size:10px;font-weight:700;letter-spacing:.04em;
+    color:var(--brass-deep);
+    flex-shrink:0;
+    background:#fff;
+    padding:2px 7px;
+    border-radius:20px;
+    border:1px solid var(--brass);
+  }
+  .meal-text{font-size:13px;line-height:1.6;margin-top:4px;}
+  .meal-text b{font-weight:700;color:var(--ink);}
+  .link-row{margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;}
+  .link-row a{
+    font-size:11.5px;font-weight:600;
+    color:var(--sea-deep);
+    text-decoration:none;
+    display:inline-flex;align-items:center;gap:3px;
+    border-bottom:1px solid var(--sea-deep);
+    padding-bottom:1px;
+  }
+  .link-row a:hover{color:var(--stamp);border-color:var(--stamp);}
+  .link-row a.photo{color:var(--brass-deep);border-color:var(--brass-deep);}
+  .link-row a.photo:hover{color:var(--stamp);border-color:var(--stamp);}
+
+  .market-list{display:flex;flex-wrap:wrap;gap:8px;}
+  .market-chip{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:12px;font-weight:500;
+    padding:7px 12px;
+    background:#eef3ee;
+    border:1px solid var(--olive);
+    border-radius:20px;
+    color:var(--olive-deep);
+    text-decoration:none;
+  }
+  .market-chip:hover{background:var(--olive);color:#fff;}
+
+  /* Filter chips for day tab (location) */
+  .loc-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:4px;}
+
+  /* ---- Old itinerary/payment cards (transport tab reuse) ---- */
+  .card{
+    position:relative;
+    margin-left:48px;
+    margin-bottom:18px;
+    background:var(--card);
+    border:1.5px solid var(--ink);
+    border-radius:3px;
+    box-shadow:5px 5px 0 rgba(15,27,43,0.06);
+    overflow:hidden;
+  }
+  @media (max-width:640px){.card{margin-left:34px;}}
+  .card.hidden{display:none;}
+  .node{
+    position:absolute;left:-48px;top:22px;
+    width:38px;height:38px;
+    background:var(--sea-deep);
+    color:#fff;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;
+    font-size:15px;
+    border:2px solid var(--paper);
+    box-shadow:0 0 0 2px var(--sea-deep);
+  }
+  @media (max-width:640px){.node{left:-34px;width:26px;height:26px;font-size:12px;top:20px;}}
+  .card-head{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;
+    padding:16px 20px 12px;
+    border-bottom:1px dashed var(--line);
+  }
+  .place-name{font-weight:700;font-size:17px;margin:0 0 4px;}
+  .place-loc{font-size:12px;color:var(--sea-deep);letter-spacing:.02em;}
+  .dates{text-align:right;}
+  .dates .range{font-size:13.5px;font-weight:600;color:var(--ink);}
+
+  /* Budget cards */
+  .budget-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+  .bcard{
+    background:var(--card);border:1.5px solid var(--ink);border-radius:3px;
+    box-shadow:5px 5px 0 rgba(15,27,43,0.06);padding:18px 20px;
+  }
+  .bcard.hidden{display:none;}
+  .bcard-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;}
+  .bcard-name{font-weight:700;font-size:15.5px;}
+  .bcard-amt{font-weight:800;color:var(--stamp);font-size:17px;white-space:nowrap;}
+  .bcard-fx{font-size:11px;color:var(--muted);margin-bottom:10px;}
+  .bcard-row{font-size:12.5px;line-height:1.6;margin-bottom:6px;}
+  .bcard-row b{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px;font-weight:700;}
+  .bcard-row.cancel span{color:var(--stamp);font-weight:700;}
+  .bcard-link{
+    display:inline-flex;align-items:center;gap:4px;
+    font-size:12px;font-weight:600;color:var(--sea-deep);
+    text-decoration:none;border-bottom:1px solid var(--sea-deep);
+    margin-top:4px;
+  }
+  .bcard-link:hover{color:var(--stamp);border-color:var(--stamp);}
+
+  .budget-total{
+    margin-top:22px;padding:18px 24px;
+    background:var(--sea-deep);color:#fff;
+    display:flex;justify-content:space-between;align-items:center;
+    border-radius:3px;
+  }
+  .budget-total .label{font-size:13px;letter-spacing:.03em;font-weight:500;}
+  .budget-total .amt{font-size:24px;font-weight:800;}
+
+  /* Transport cards */
+  .transport-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:16px;}
+  .tcard{background:var(--card);border:1.5px solid var(--ink);border-radius:3px;box-shadow:5px 5px 0 rgba(15,27,43,0.06);overflow:hidden;}
+  .tcard-head{background:var(--brass-deep);color:#fff;padding:14px 20px;font-weight:700;font-size:16px;}
+  .tcard-body{padding:14px 20px;}
+  .route-line{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:600;margin-bottom:12px;}
+  .route-line .arrow{color:var(--brass);}
+  .field{padding:8px 0;}
+  .field .k{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;font-weight:700;}
+  .field .v{font-size:13.5px;line-height:1.5;}
+
+  /* Risk cards */
+  .risk-grid{display:flex;flex-direction:column;gap:14px;}
+  .rcard{background:var(--card);border:1.5px solid var(--ink);border-left:8px solid var(--risk-mid);border-radius:3px;box-shadow:5px 5px 0 rgba(15,27,43,0.06);padding:16px 22px;}
+  .rcard.hi{border-left-color:var(--risk-hi);}
+  .rcard.mid{border-left-color:var(--risk-mid);}
+  .rcard.lo{border-left-color:var(--risk-lo);}
+  .rcard-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;margin-bottom:8px;}
+  .rcard-title{font-weight:700;font-size:15.5px;}
+  .risk-badge{font-size:10.5px;font-weight:700;letter-spacing:.05em;padding:3px 10px;border-radius:20px;color:#fff;white-space:nowrap;}
+  .risk-badge.hi{background:var(--risk-hi);}
+  .risk-badge.mid{background:var(--risk-mid);}
+  .risk-badge.lo{background:var(--risk-lo);}
+  .rcard-date{font-size:11.5px;color:var(--sea-deep);margin-bottom:8px;font-weight:600;}
+  .rcard-desc{font-size:13.5px;line-height:1.6;margin-bottom:8px;}
+  .rcard-suggest{font-size:13px;line-height:1.6;padding:10px 14px;background:#f7f6f0;border-radius:2px;color:var(--brass-deep);}
+  .rcard-suggest b{color:var(--ink);}
+
+  .empty-state{
+    padding:40px 20px;text-align:center;color:var(--muted);
+    font-size:13px;
+    border:1.5px dashed var(--line);border-radius:3px;
+  }
+
+  .legend{
+    display:flex;flex-wrap:wrap;gap:14px;
+    font-size:11.5px;color:var(--muted);
+    margin-bottom:16px;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:4px;}
+
+  footer{
+    margin-top:40px;text-align:center;
+    font-size:11px;color:var(--muted);letter-spacing:.03em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="eyebrow">Trip Manifest · 行程總表</div>
+      <h1>北歐三國＋德國<br><em>每日行程・美食・預算</em></h1>
+    </div>
+    <div class="route-summary">
+      台北 → 慕尼黑 → 奧斯陸 → 博多/羅弗敦 → 巴爾斯塔 → 特羅姆瑟<br>
+      → 羅瓦涅米 → 赫爾辛基 → 慕尼黑 → 台北<br>
+      <b>2026.10.12 – 10.28</b> ・ 共 <b>6</b> 段航班
+      <div class="budget">住宿預算總計 TWD 169,698</div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="daily">每日行程與美食</button>
+    <button class="tab-btn" data-tab="flights">航班資訊</button>
+    <button class="tab-btn" data-tab="budget">住宿預算</button>
+    <button class="tab-btn" data-tab="payment">付款時間軸</button>
+    <button class="tab-btn" data-tab="transport">交通資訊</button>
+    <button class="tab-btn" data-tab="risk">銜接風險提醒</button>
+  </div>
+
+  <!-- DAILY PLAN -->
+  <div class="panel active" id="panel-daily">
+    <div class="controls">
+      <div class="search-box"><input id="dpSearch" type="text" placeholder="搜尋日期、城市、餐廳或超市名稱…"></div>
+    </div>
+    <div class="loc-chip-row" id="locChips"></div>
+    <div class="legend">
+      <span>🔗 官網／訂位</span><span>🗺️ Google地圖</span><span>📷 照片參考</span>
+    </div>
+    <div class="timeline" id="dailyTimeline"></div>
+    <div class="empty-state" id="dpEmpty" style="display:none;">找不到符合條件的行程。</div>
+  </div>
+
+  <!-- FLIGHTS -->
+  <div class="panel" id="panel-flights">
+    <div class="transport-grid" id="flightGrid"></div>
+  </div>
+
+  <!-- BUDGET -->
+  <div class="panel" id="panel-budget">
+    <div class="controls">
+      <div class="search-box"><input id="bgSearch" type="text" placeholder="搜尋住宿名稱或訂單編號…"></div>
+    </div>
+    <div class="budget-grid" id="budgetGrid"></div>
+    <div class="empty-state" id="bgEmpty" style="display:none;">找不到符合條件的住宿。</div>
+    <div class="budget-total"><span class="label">住宿費用總計（TWD，約）</span><span class="amt">169,698</span></div>
+  </div>
+
+  <!-- PAYMENT TIMELINE -->
+  <div class="panel" id="panel-payment">
+    <div class="controls">
+      <div class="search-box"><input id="pmSearch" type="text" placeholder="搜尋事項或住宿名稱…"></div>
+    </div>
+    <div class="timeline" id="pmTimeline"></div>
+    <div class="empty-state" id="pmEmpty" style="display:none;">找不到符合條件的付款事項。</div>
+  </div>
+
+  <!-- TRANSPORT -->
+  <div class="panel" id="panel-transport">
+    <div class="transport-grid" id="transportGrid"></div>
+  </div>
+
+  <!-- RISK -->
+  <div class="panel" id="panel-risk">
+    <div class="controls">
+      <button class="chip active" data-filter="all" data-group="risk">全部風險</button>
+      <button class="chip" data-filter="高" data-group="risk">高風險</button>
+      <button class="chip" data-filter="中" data-group="risk">中風險</button>
+      <button class="chip" data-filter="低" data-group="risk">低風險</button>
+    </div>
+    <div class="risk-grid" id="riskGrid"></div>
+  </div>
+
+  <footer>整理自北歐德國旅遊行程與預算總表，餐廳與超市資訊參考公開旅遊評論網站彙整 ・ 地圖／照片連結導向 Google 搜尋結果 ・ 實際營業時間與供餐內容請以官方資訊為準</footer>
+</div>
+
+<script>
+/* ---------- LINK HELPERS ---------- */
+function mapsLink(q){ return "https://www.google.com/maps/search/" + encodeURIComponent(q); }
+function imgLink(q){ return "https://www.google.com/search?tbm=isch&q=" + encodeURIComponent(q); }
+function siteLink(url, q){ return url || mapsLink(q); }
+
+/* ---------- HOTEL DATA ---------- */
+const hotels = {
+  "BJØRVIKA APARTMENTS": {url:"https://www.booking.com/hotel/no/bjorvika-apartments.html", q:"Bjørvika Apartments Teaterplassen Oslo"},
+  "The Tide - Rorbuer": {url:"https://thetidelofoten.no/en/", q:"The Tide Rorbuer Sørvågen"},
+  "謝爾斯塔漁人碼頭公寓": {url:"https://www.solsiden-brygge.no/", q:"Solsiden Brygge Rorbuer Ballstad"},
+  "Skaret by VANDER": {url:"https://vanderapartments.com/locations/tromso", q:"Skaret by VANDER Tromsø"},
+  "北極城市酒店": {url:"https://www.arcticcityhotel.fi/", q:"Arctic City Hotel Rovaniemi"},
+  "Bob W Helsinki City Centre": {url:"https://bobw.co/locations/helsinki/helsinki-city-centre", q:"Bob W Helsinki City Centre"},
+  "宜必思尚品慕尼黑機場酒店": {url:"https://all.accor.com/hotel/B1M9/index.en.shtml", q:"Ibis Styles München Airport Freising"}
+};
+
+/* ---------- FLIGHT DATA ---------- */
+const flights = [
+  {order:1, airline:"長榮航空 EVA Air", flightNo:"BR071", from:"台北 桃園國際機場 T2 (TPE)", to:"慕尼黑機場 T2 (MUC)", depart:"2026-10-12（一）23:25", arrive:"2026-10-13（二）07:35", duration:"14h10m", aircraft:"波音777", cabin:"商務艙 D", conf:"—", q:"EVA Air BR071 Taipei Munich"},
+  {order:2, airline:"漢莎航空 Lufthansa", flightNo:"LH2456", from:"慕尼黑機場 T2 (MUC)", to:"奧斯陸加勒穆恩機場 (OSL)", depart:"2026-10-13（二）19:50", arrive:"2026-10-13（二）22:05", duration:"2h15m", aircraft:"Airbus A320", cabin:"經濟艙", conf:"9JPE6I", q:"Lufthansa LH2456 Munich Oslo",
+    seats:"Yako Lai／Kueiching Wang：23A,23B　｜　Hsuhsiu Lee／Hsunyi Wang：22A,22B　｜　Tengchun Yang／Shu Fang：21A,21B", fareNote:"分組票價：685.54 + 685.54 + 342.46 + 343.49 EUR"},
+  {order:3, airline:"北歐航空 SAS（Scandinavian Airlines 營運）", flightNo:"SK4106", from:"奧斯陸機場 (OSL)", to:"博多機場 (BOO)", depart:"2026-10-15（四）11:45", arrive:"2026-10-15（四）13:10", duration:"1h25m", aircraft:"－", cabin:"Standard", conf:"—", q:"SAS SK4106 Oslo Bodo",
+    seats:"Yako Lai／Kueiching Wang：5A,5B　｜　Hsuhsiu Lee／Hsunyi Wang：5E,5F　｜　Tengchun Yang／Shu Fang：6A,6B", fareNote:"分組票價：179.00 + 172.26 + 86.13 + 87.81 EUR"},
+  {order:4, airline:"芬蘭航空 Finnair（Nordic Regional 實際承運）", flightNo:"AY0542", from:"特羅姆瑟朗內斯機場 (Tromsø Langnes)", to:"羅瓦涅米機場 (Rovaniemi)", depart:"2026-10-21（三）10:30", arrive:"2026-10-21（三）12:50", duration:"約2h20m", aircraft:"－", cabin:"經濟艙 N", conf:"9KAWJB", q:"Finnair AY0542 Tromso Rovaniemi",
+    seats:"尚未選位（訂位系統未顯示座位號碼）", fareNote:"分組票價：4,588.00 + 4,616.00 + 2,328.00 + 2,351.00 NOK"},
+  {order:5, airline:"漢莎航空 Lufthansa", flightNo:"LH2461", from:"赫爾辛基萬塔機場 (HEL)", to:"慕尼黑機場 T2 (MUC)", depart:"2026-10-26（一）12:45", arrive:"2026-10-26（一）14:25", duration:"2h40m", aircraft:"Airbus A321neo", cabin:"經濟艙", conf:"9JPE6I", q:"Lufthansa LH2461 Helsinki Munich",
+    seats:"Yako Lai／Kueiching Wang：8A,8B　｜　Hsuhsiu Lee／Hsunyi Wang：8F,8E　｜　Tengchun Yang／Shu Fang：9A,9B", fareNote:"票價已含於去程票價中"},
+  {order:6, airline:"長榮航空 EVA Air", flightNo:"BR072", from:"慕尼黑機場 T2 (MUC)", to:"台北 桃園國際機場 T2 (TPE)", depart:"2026-10-27（二）11:30", arrive:"2026-10-28（三）06:30", duration:"12h", aircraft:"波音777", cabin:"商務艙 D", conf:"—", q:"EVA Air BR072 Munich Taipei"}
+];
+
+
+const dailyPlan = [
+  {
+    date:"10/12（一）", loc:"台北 Taipei → 慕尼黑 Munich（機上過夜）", locKey:"移動日",
+    title:"桃園機場出發・長榮航空直飛慕尼黑（機上過夜）",
+    flight:{airline:"長榮航空 EVA Air", flightNo:"BR071", from:"台北 TPE T2", to:"慕尼黑 MUC T2", depart:"23:25", arrive:"隔日07:35", q:"EVA Air BR071 Taipei Munich"},
+    meals:[
+      {tag:"晚餐", name:"機上晚餐", desc:"長榮航空商務艙供餐，登機前可於桃園機場第二航廈貴賓室或美食街用餐", q:"Taipei Taoyuan Airport Terminal 2 restaurants"}
+    ],
+    markets:[{name:"桃園機場 T2 微風超市／便利商店（登機前採買）", q:"Taoyuan Airport Terminal 2 supermarket convenience store"}]
+  },
+  {
+    date:"10/13（二）", loc:"慕尼黑 Munich → 奧斯陸 Oslo", locKey:"奧斯陸",
+    title:"抵達慕尼黑轉機・傍晚飛往奧斯陸・入住 Bjørvika 公寓",
+    flight:{airline:"漢莎航空 Lufthansa", flightNo:"LH2456", from:"慕尼黑 MUC T2", to:"奧斯陸 OSL", depart:"19:50", arrive:"22:05", q:"Lufthansa LH2456 Munich Oslo"},
+    hotel:"BJØRVIKA APARTMENTS",
+    meals:[
+      {tag:"午餐", name:"慕尼黑機場轉機用餐", desc:"07:35抵達後轉機空檔較長（近12小時），可安排入境短暫市區一日遊或機場內用餐，如 Airbräu 機場自釀啤酒餐廳", q:"Airbräu Munich Airport restaurant"},
+      {tag:"晚餐（抵達奧斯陸後）", name:"Fiskeriet", desc:"（Grønland）— 在地人氣海鮮小館，招牌鱈魚可樂餅，22:05抵達較晚，建議簡便消夜或直接於公寓附近用餐", q:"Fiskeriet restaurant Grønland Oslo"}
+    ],
+    markets:[{name:"Rema 1000 Trelastgården（Grønland）", q:"Rema 1000 Trelastgården Oslo"}, {name:"Bunnpris", q:"Bunnpris Oslo Grønland"}]
+  },
+  {
+    date:"10/14（三）", loc:"奧斯陸 Oslo", locKey:"奧斯陸",
+    title:"奧斯陸市區一日遊",
+    hotel:"BJØRVIKA APARTMENTS",
+    meals:[
+      {tag:"午餐", name:"Kaffistova", desc:"（Oslo City Center）— 1901年老店，傳統挪威家常料理", q:"Kaffistova restaurant Oslo"},
+      {tag:"晚餐", name:"Lofoten Fiskerestaurant", desc:"（Aker Brygge）— 海港景觀海鮮餐廳，提前搶鏡頭羅弗敦海鮮", q:"Lofoten Fiskerestaurant Aker Brygge Oslo"},
+      {tag:"奢華選", name:"Maaemo", desc:"（Bjørvika，三星米其林）— 需提前數月訂位，套餐約NOK 2,500–3,000/人", q:"Maaemo restaurant Oslo"}
+    ],
+    markets:[{name:"Kiwi", q:"Kiwi supermarket Oslo city center"}, {name:"Coop Extra", q:"Coop Extra Oslo"}]
+  },
+  {
+    date:"10/15（四）", loc:"奧斯陸 Oslo → 博多 Bodø → Moskenes → 瑟弗根 Sørvågen（羅弗敦）", locKey:"羅弗敦",
+    title:"退房奧斯陸・飛往博多・領取Sixt租車・搭乘Torghatten渡輪至Moskenes・入住The Tide-Rorbuer",
+    flight:{airline:"北歐航空 SAS", flightNo:"SK4106", from:"奧斯陸 OSL", to:"博多 BOO", depart:"11:45", arrive:"13:10", q:"SAS SK4106 Oslo Bodo"},
+    hotel:"The Tide - Rorbuer",
+    car:{company:"Sixt Rent a Car", action:"取車", location:"Bodø Airport", time:"14:00", detail:"Toyota ProAce 8人座，租期4天（10/15–10/18），還車地點 Svolvær 10/18 17:00", conf:"訂位號 9733067675", q:"Sixt Bodø Airport car rental"},
+    ferry:{company:"Torghatten渡輪", route:"Bodø ferjekai → Moskenes ferjekai", depart:"16:45", arrive:"20:00", detail:"航線 Bodø–Røst–Værøy–Moskenes，2位成人", conf:"訂位代號 CFGKELZY", q:"Torghatten Bodø Moskenes ferry"},
+    meals:[
+      {tag:"午餐", name:"博多市區／機場簡餐", desc:"13:10抵達後領取租車，可於博多市區稍作停留用餐，16:45前需抵達渡輪碼頭", q:"restaurants Bodø city center"},
+      {tag:"晚餐", name:"Restaurant Havet", desc:"（就在The Tide飯店內）— 落地窗海景鱈魚料理，20:00抵達Moskenes後短驅車即達，抵達即可用餐免奔波", q:"Restaurant Havet The Tide Sørvågen"}
+    ],
+    markets:[{name:"博多機場／市區 超市（建議領車後於博多市區採買，Moskenes/Sørvågen當地選擇有限）", q:"Coop Bodø city center"}],
+    note:"✅ 博多→羅弗敦交通已確認：Sixt租車（Toyota ProAce 8人座）＋ Torghatten渡輪（Bodø 16:45→Moskenes 20:00）。抵達博多13:10 → 取車14:00 → 渡輪16:45發船，中間約2.5小時緩衝，時間充裕。"
+  },
+  {
+    date:"10/16（五）", loc:"雷讷 Reine（羅弗敦）", locKey:"羅弗敦",
+    title:"羅弗敦群島觀光（Reine・Å村）・全程自駕（Sixt租車）",
+    hotel:"The Tide - Rorbuer",
+    meals:[
+      {tag:"午餐", name:"Anita's Sjømat", desc:"（Sakrisøya）— 路邊海鮮小舖，招牌魚堡＋鮮蝦，峽灣美景", q:"Anitas Sjømat Sakrisøya Lofoten"},
+      {tag:"晚餐", name:"Gadus", desc:"（Reine）— 義式手法鱈魚料理，四道式套餐，建議訂位", q:"Gadus restaurant Reine Lofoten"},
+      {tag:"備選", name:"Maren Anna／Tapperiet Bistro", desc:"Maren Anna（Sørvågen海邊紅色木屋）／Tapperiet Bistro（Reine村中心，Pizza與家常菜）", q:"Maren Anna restaurant Sørvågen"}
+    ],
+    markets:[{name:"Reine Coop Marked", q:"Coop Marked Reine Lofoten"}]
+  },
+  {
+    date:"10/17（六）", loc:"巴爾斯塔 Ballstad", locKey:"巴爾斯塔",
+    title:"退房Sørvågen・自駕（Sixt租車）移動至巴爾斯塔・入住謝爾斯塔漁人碼頭公寓",
+    hotel:"謝爾斯塔漁人碼頭公寓",
+    meals:[
+      {tag:"晚餐", name:"Solsiden Lofoten 餐廳", desc:"— 就位於同棟建築（Solsiden Brygge）樓下，免移動，招牌炸鱈魚", q:"Solsiden Lofoten restaurant Ballstad", url:"https://www.solsiden-brygge.no/"},
+      {tag:"奢華選", name:"Lofoten Food Studio", desc:"（需提前預約，主廚一人包辦12席吧檯全餐）", q:"Lofoten Food Studio Ballstad"}
+    ],
+    markets:[{name:"Leknes 市區 Extra／Kiwi（車程約15分鐘，建議提前採買隔日渡輪與火車零食）", q:"Kiwi supermarket Leknes"}]
+  },
+  {
+    date:"10/18（日）", loc:"斯沃爾韋爾 Svolvær → 渡輪", locKey:"羅弗敦",
+    title:"退房巴爾斯塔・自駕至Svolvær・17:00還Sixt租車・22:15搭乘Havila Voyages渡輪前往特羅姆瑟（船上過夜）",
+    ferry:{company:"Havila Voyages（MS Havila Polaris）", route:"Svolvær → Tromsø（北行）", depart:"22:15", arrive:"隔日14:15", detail:"3間內側艙房：Cabin#1 Yako/Kueiching、Cabin#2 Tengchun/Shu Fang、Cabin#3 Hsuhsiu/Hsunyi（各EUR264）", conf:"預訂編號 Res#433405（已付款，總額EUR1,254）", q:"Havila Voyages MS Havila Polaris"},
+    car:{company:"Sixt Rent a Car", action:"還車", location:"Svolvær（Roald Amundsensgate 8）", time:"17:00前", detail:"還車站鄰近Peppes Pizza，距渡輪碼頭約75公尺，還車後步行即可登船", conf:"訂位號 9733067675", q:"Sixt Svolvær car rental drop off"},
+    meals:[
+      {tag:"午餐", name:"Svolvær 港邊咖啡廳", desc:"還車前用餐簡餐", q:"cafe restaurant Svolvær harbor"},
+      {tag:"晚餐", name:"Svolvær市區晚餐", desc:"22:15才登船，還車後可先在市區從容用餐（船上Havrand餐廳供餐時段為隔日早餐07:00起、午餐11:30起）", q:"restaurants Svolvær harbor"}
+    ],
+    markets:[{name:"Svolvær Kiwi／Coop（登船前補充零食與飲水，船上餐飲價格較高）", q:"Kiwi Svolvær"}]
+  },
+  {
+    date:"10/19（一）", loc:"特羅姆瑟 Tromsø", locKey:"特羅姆瑟",
+    title:"渡輪14:15抵達特羅姆瑟・入住 Skaret by VANDER",
+    hotel:"Skaret by VANDER",
+    meals:[
+      {tag:"早／午餐", name:"Havila船上 Havrand餐廳", desc:"已含於船票套餐（早餐07:00起、午餐11:30起），14:15抵港前用畢", q:"Havila Voyages Havrand restaurant"},
+      {tag:"晚餐", name:"Skarven Kro", desc:"（港邊老字號酒館）— 招牌魚湯，氣氛道地溫馨", q:"Skarven Kro Tromsø"}
+    ],
+    markets:[{name:"Rema 1000／Kiwi（Storgata公寓周邊）", q:"Rema 1000 Storgata Tromsø"}]
+  },
+  {
+    date:"10/20（二）", loc:"特羅姆瑟 Tromsø", locKey:"特羅姆瑟",
+    title:"特羅姆瑟市區與極光活動",
+    hotel:"Skaret by VANDER",
+    meals:[
+      {tag:"午餐", name:"Mathallen", desc:"（美食廣場）— 多國選擇、預算友善，適合活動空檔快速用餐", q:"Mathallen Tromsø food hall"},
+      {tag:"晚餐", name:"Fiskekompaniet／Emma's Drømmekjøkken", desc:"Fiskekompaniet（港邊高級海鮮，帝王蟹）或 Emma's Drømmekjøkken（馴鹿料理，需訂位）", q:"Fiskekompaniet Tromsø restaurant"}
+    ],
+    markets:[{name:"Coop Prix", q:"Coop Prix Tromsø"}]
+  },
+  {
+    date:"10/21（三）", loc:"特羅姆瑟 Tromsø → 羅瓦涅米 Rovaniemi", locKey:"羅瓦涅米",
+    title:"退房特羅姆瑟・搭機飛往羅瓦涅米・入住北極城市酒店",
+    flight:{airline:"芬蘭航空 Finnair", flightNo:"AY0542", from:"特羅姆瑟朗內斯 Tromsø(TOS)", to:"羅瓦涅米 Rovaniemi(RVN)", depart:"10:30", arrive:"12:50", q:"Finnair AY0542 Tromso Rovaniemi"},
+    hotel:"北極城市酒店",
+    meals:[
+      {tag:"午餐", name:"抵達後市區簡餐", desc:"12:50抵達，距入住15:00尚有空檔，可先於市中心用餐", q:"restaurants Rovaniemi city center"},
+      {tag:"晚餐", name:"Nili Restaurant", desc:"（家族經營拉普蘭料理）— 馴鹿、熊肉、鮭魚，人氣旺，強烈建議提前訂位", q:"Nili Restaurant Rovaniemi"}
+    ],
+    markets:[{name:"K-Market／S-market（羅瓦涅米市中心）", q:"K-Market Rovaniemi city center"}]
+  },
+  {
+    date:"10/22（四）", loc:"羅瓦涅米 Rovaniemi", locKey:"羅瓦涅米",
+    title:"羅瓦涅米日間活動（聖誕老人村等）・傍晚搭乘夜臥鋪火車前往赫爾辛基",
+    ferry:{company:"VR夜臥鋪火車 PYO266", route:"Rovaniemi → Helsinki", depart:"17:52", arrive:"隔日06:27", detail:"47車廂(上層)，3間完整臥鋪包廂：209/210 Jacob(Yako)＆Jassica(Kueiching)｜211/212 Sissy(Hsuhsiu)＆Sugar(Hsunyi)｜213/214 Danny(Tengchun)＆Fang(Shu Fang)", conf:"票券 TUT-TH5-LEVF~J", q:"VR Night Train Rovaniemi Helsinki"},
+    meals:[
+      {tag:"午餐", name:"Ravintola Roka Street Bistro", desc:"— 在地風味小酒館，煙燻白鮭魚、馴鹿肉三明治", q:"Ravintola Roka Street Bistro Rovaniemi"},
+      {tag:"晚餐", name:"車站周邊簡餐", desc:"上車前用餐（火車無供餐服務），建議17:00前完成", q:"restaurant near Rovaniemi railway station"}
+    ],
+    markets:[{name:"Prisma／S-market（上車前補充隔日早餐與零食，夜車無餐車）", q:"Prisma Rovaniemi"}]
+  },
+  {
+    date:"10/23（五）", loc:"赫爾辛基 Helsinki", locKey:"赫爾辛基",
+    title:"清晨06:27抵達赫爾辛基・市區半日遊・入住 Bob W Helsinki",
+    hotel:"Bob W Helsinki City Centre",
+    meals:[
+      {tag:"早／午餐", name:"Vanha Kauppahalli 老市場大廳", desc:"（1889年老市場）— 新鮮海鮮、卡累利阿派，寄放行李後可直接前往", q:"Vanha Kauppahalli Old Market Hall Helsinki"},
+      {tag:"晚餐", name:"Savotta", desc:"（Senate Square旁）— 鄉村風味芬蘭料理，建議訂位", q:"Savotta restaurant Helsinki"}
+    ],
+    markets:[{name:"K-Market／Alepa（Vuorikatu公寓周邊）", q:"K-Market Vuorikatu Helsinki"}]
+  },
+  {
+    date:"10/24（六）", loc:"赫爾辛基 Helsinki → 塔林 Tallinn（愛沙尼亞，當日往返）", locKey:"赫爾辛基",
+    title:"搭渡輪一日遊塔林・當日往返赫爾辛基",
+    hotel:"Bob W Helsinki City Centre",
+    ferry:{company:"赫爾辛基↔塔林渡輪（船票待訂）", route:"Helsinki → Tallinn → Helsinki", depart:"上午出發（建議班次，尚未訂票）", arrive:"當日晚間返回赫爾辛基", detail:"建議 Tallink Silja／Viking Line／Eckerö Line 快船，航程約2–2.5小時，請自行預訂來回船票", conf:"尚無訂位代號", q:"Helsinki Tallinn ferry Tallink Viking Line"},
+    meals:[
+      {tag:"午餐", name:"Rataskaevu 16", desc:"（塔林舊城）— 人氣最高的愛沙尼亞家常料理，招牌黑麥麵包，建議提前訂位", q:"Rataskaevu 16 restaurant Tallinn"},
+      {tag:"晚餐", name:"Restoran Olde Hansa", desc:"（塔林舊城，市政廳廣場旁）— 中世紀主題餐廳，招牌野味料理與蜂蜜酒，返程前用餐體驗", q:"Restoran Olde Hansa Tallinn"},
+      {tag:"備選", name:"III Draakon", desc:"（市政廳廣場，中世紀酒館風格）— 平價麋鹿湯與餡餅，適合快速午茶", q:"III Draakon Tallinn"}
+    ],
+    markets:[{name:"塔林舊城超市／紀念品店（可採買愛沙尼亞伴手禮如巧克力、蜂蜜酒）", q:"supermarket Tallinn Old Town"}],
+    note:"⚠️ 赫爾辛基↔塔林渡輪船票尚未預訂，請自行選擇班次（Tallink Silja／Viking Line／Eckerö Line），並留意當日往返需預留充足時間（含港口報到、入境）。"
+  },
+  {
+    date:"10/25（日）", loc:"赫爾辛基 Helsinki", locKey:"赫爾辛基",
+    title:"赫爾辛基自由活動／採買紀念品",
+    hotel:"Bob W Helsinki City Centre",
+    meals:[
+      {tag:"早餐", name:"Café Engel", desc:"（赫爾辛基大教堂旁老咖啡館）", q:"Café Engel Helsinki"},
+      {tag:"晚餐", name:"市區自由選擇", desc:"或利用公寓廚房自炊（行前於超市採買食材）", q:"restaurants Helsinki city center"}
+    ],
+    markets:[{name:"Prisma 大型超市（適合離境前補貨）", q:"Prisma supermarket Helsinki"}]
+  },
+  {
+    date:"10/26（一）", loc:"赫爾辛基 Helsinki → 慕尼黑 Munich（弗賴辛）", locKey:"慕尼黑",
+    title:"退房赫爾辛基・搭機飛往慕尼黑・入住宜必思尚品慕尼黑機場酒店",
+    flight:{airline:"漢莎航空 Lufthansa", flightNo:"LH2461", from:"赫爾辛基 HEL", to:"慕尼黑 MUC T2", depart:"12:45", arrive:"14:25", q:"Lufthansa LH2461 Helsinki Munich"},
+    hotel:"宜必思尚品慕尼黑機場酒店",
+    meals:[
+      {tag:"晚餐", name:"Bräustüberl Weihenstephan", desc:"（世界最古老啤酒廠）— 經典巴伐利亞豬腳／白香腸，旅程壓軸巴伐利亞饗宴", q:"Bräustüberl Weihenstephan Freising"}
+    ],
+    markets:[{name:"Freising 市區 Rewe／Edeka", q:"Rewe Freising"}]
+  },
+  {
+    date:"10/27（二）", loc:"慕尼黑 Munich → 台北 Taipei（機上過夜）", locKey:"慕尼黑",
+    title:"退房・搭機返回台北",
+    flight:{airline:"長榮航空 EVA Air", flightNo:"BR072", from:"慕尼黑 MUC T2", to:"台北 TPE T2", depart:"11:30", arrive:"隔日06:30", q:"EVA Air BR072 Munich Taipei"},
+    meals:[
+      {tag:"早餐", name:"Dallmayr Bistro", desc:"（航廈內咖啡輕食）", q:"Dallmayr Bistro Munich Airport"},
+      {tag:"機上晚餐", name:"長榮航空商務艙供餐", desc:"12小時航程，機上供正餐", q:"EVA Air business class meal"}
+    ],
+    markets:[{name:"機場內 Edeka（登機前快速採買）", q:"Edeka Munich Airport"}]
+  }
+];
+
+const budget = [
+  {name:"奧斯陸 BJØRVIKA APARTMENTS", amount:30116, fx:"NOK 9,138", payment:"入住前14天(約9/29)Email付款連結預付", cancel:"入住日前14天可免費取消，逾期收全額", note:"入住需付NOK5,000損壞押金(約TWD16,478)，退房後退還；停車另計費", conf:"5767.848.273"},
+  {name:"瑟弗根 The Tide - Rorbuer", amount:26030, fx:"NOK 7,898（Booking.com已代付NOK634.66）", payment:"未明示需提前預付，一般依Booking.com條款", cancel:"入住日前14天可免費取消，逾期收全額", note:"夏季週末館內偶有音樂會；非常規時段抵達需提前告知", conf:"6311.068.839"},
+  {name:"巴爾斯塔 謝爾斯塔漁人碼頭公寓", amount:15984, fx:"NOK 4,850（含清潔費NOK1,200）", payment:"免預付訂金，入住期間現場付款", cancel:"10/9 23:59前免費取消，逾期收NOK3,650", note:"請提前1天告知抵達時間", conf:"5967.528.612"},
+  {name:"特羅姆瑟 Skaret by VANDER", amount:26238, fx:"NOK 7,961.25", payment:"入住前需完成預付，飯店直接刷卡", cancel:"10/4 23:59前免費取消，逾期收全額", note:"押金NOK5,000約10/5刷卡收取，退房後7天內退還；須年滿25歲；館內無接待櫃檯", conf:"6984.388.843"},
+  {name:"羅瓦涅米 北極城市酒店（2訂單）", amount:15711, fx:"－", payment:"自動扣款2026/10/18(信用卡尾號0868)", cancel:"台灣時間10/21 04:00前免費取消", note:"最多允許2隻寵物；全館禁菸", conf:"ORD0029814004 / ORD0029814012"},
+  {name:"赫爾辛基 Bob W Helsinki City Centre", amount:44564, fx:"€1,211.37", payment:"未明示提前扣款日期", cancel:"10/19 23:59前免費取消，逾期收全額€1,211.37", note:"早餐於附近咖啡廳供應；謝絕單身派對團體；18歲以下需家長陪同", conf:"6698.147.253"},
+  {name:"慕尼黑 Ibis Styles Muenchen Airport", amount:11055, fx:"－", payment:"自動扣款2026/10/23(信用卡尾號0868)", cancel:"台灣時間10/26 06:59前免費取消", note:"3間雙床房，不含早餐", conf:"ORD0029843565"}
+];
+
+const paymentTimeline = [
+  {date:"約9/29", event:"奧斯陸公寓：需完成Email預付款", related:"奧斯陸 BJØRVIKA APARTMENTS"},
+  {date:"10/4 23:59", event:"特羅姆瑟：免費取消截止日（之後取消收全額）", related:"特羅姆瑟 Skaret by VANDER"},
+  {date:"約10/5", event:"特羅姆瑟：NOK5,000損壞押金將被刷卡扣取", related:"特羅姆瑟 Skaret by VANDER"},
+  {date:"10/9 23:59", event:"巴爾斯塔：免費取消截止日", related:"巴爾斯塔 謝爾斯塔漁人碼頭公寓"},
+  {date:"10/18", event:"羅瓦涅米兩筆訂單：自動扣款（信用卡尾號0868）", related:"北極城市酒店"},
+  {date:"10/18→10/19", event:"Havila Voyages 渡輪 Svolvær→Tromsø（已付款確認）", related:"Havila Voyages"},
+  {date:"10/19 23:59", event:"赫爾辛基：免費取消截止日", related:"Bob W Helsinki City Centre"},
+  {date:"10/20 23:00(當地)/10/21 04:00(台灣)", event:"羅瓦涅米：免費取消截止時間", related:"北極城市酒店"},
+  {date:"10/22 17:52→10/23 06:27", event:"VR夜臥鋪火車 Rovaniemi→Helsinki", related:"VR Night Train 266"},
+  {date:"10/23", event:"慕尼黑：自動扣款（信用卡尾號0868）", related:"Ibis Styles Muenchen Airport"},
+  {date:"10/25 23:59(當地)/10/26 06:59(台灣)", event:"慕尼黑：免費取消截止日", related:"Ibis Styles Muenchen Airport"}
+];
+
+const transport = [
+  {mode:"渡輪 Torghatten（Bodø→Moskenes）", route:"Bodø ferjekai → Moskenes ferjekai", depart:"15 Oct 2026 16:45", arrive:"15 Oct 2026 20:00", vessel:"航線 Bodø–Røst–Værøy–Moskenes", cabin:"2位成人（含車輛與乘客登記，Update traveler info需線上登記）", conf:"訂位代號 CFGKELZY／票號 BLYP37L3、F9VY3V66；金額 NOK 130.00", q:"Torghatten Bodø Moskenes ferry"},
+  {mode:"租車 Sixt Rent a Car（羅弗敦自駕）", route:"Bodø Airport → Svolvær 還車", depart:"取車 2026-10-15 14:00（Bodø機場站）", arrive:"還車 2026-10-18 17:00（Svolvær站）", vessel:"車型：Toyota ProAce 8人座（SVAX車型組），租期4天", cabin:"駕駛：LAI YAKO；含全險 All Inclusive Protection（LDW/竊盜/人身/輪胎擋風玻璃/道路救援）與單程還車費", conf:"訂位號 9733067675／預估總額 NOK 19,011.80", q:"Sixt Bodø Airport car rental"},
+  {mode:"渡輪 Havila Voyages（北行 Svolvær→Tromsø）", route:"Svolvær → Tromsø", depart:"2026-10-18（日）22:15", arrive:"2026-10-19（一）14:15", vessel:"MS Havila Polaris，航程1晚/2天", cabin:"6人・3間內側艙房(Interior)，含單人床＋上鋪、衣櫃、電視、獨立衛浴，約10平方公尺。Cabin#1 Yako Lai／Kueiching Wang(EUR264)；Cabin#2 Tengchun Yang／Shu Fang(EUR264)；Cabin#3 Hsuhsiu Lee／Hsunyi Wang(EUR264)。餐飲套餐EUR462(6人)，Havrand餐廳，含10/19早餐(07:00起)與午餐(11:30起)", conf:"預訂編號 Res# 433405（已付款）／費用總計 EUR 1,254", q:"Havila Voyages MS Havila Polaris"},
+  {mode:"夜臥鋪火車 VR", route:"Rovaniemi → Helsinki", depart:"2026-10-22（四）17:52", arrive:"2026-10-23（五）06:27", vessel:"車次 PYO266，47車廂（上層）", cabin:"6人・3間完整臥鋪包廂(Whole cabin)。包廂209/210：Jacob(Yako Lai)／Jassica(Kueiching Wang)；包廂211/212：Sissy(Hsuhsiu Lee)／Sugar(Hsunyi Wang)；包廂213/214：Danny(Tengchun Yang)／Fang(Shu Fang)", conf:"票券代碼 TUT-TH5-LEVF/G(209,210)、LEVE/J(211,212)、LEVH/I(213,214)", q:"VR Night Train Rovaniemi Helsinki"},
+  {mode:"渡輪 赫爾辛基↔塔林（一日遊，船票待訂）", route:"Helsinki → Tallinn → Helsinki（當日往返）", depart:"2026-10-24 上午（建議班次，尚未訂票）", arrive:"2026-10-24 晚間返回赫爾辛基", vessel:"建議 Tallink Silja／Viking Line／Eckerö Line 快船，航程約2–2.5小時", cabin:"尚未訂票，請自行預訂來回船票", conf:"尚無訂位代號", q:"Helsinki Tallinn ferry Tallink Viking Line"}
+];
+
+const risks = [
+  {date:"10/15（四）", title:"✅ 已解除：博多到羅弗敦交通已確認", desc:"已確認取得Sixt租車（Toyota ProAce 8人座，訂位號9733067675，Bodø機場14:00取車）與Torghatten渡輪船票（Bodø 16:45→Moskenes 20:00，訂位代號CFGKELZY）。SK4106航班13:10抵達，取車與登船之間緩衝約2.5小時，時間充裕。", related:"Sixt租車 + Torghatten渡輪 Bodø → Moskenes", suggest:"渡輪為超過20海浬航線，須事先於Torghatten網站完成乘客資訊登記（連結已附於票券），並留意租車車輛也需一併登記上船。", level:"低"},
+  {date:"10/17（六）→10/18（日）", title:"✅ 已解除：陸路交通銜接已確認", desc:"羅弗敦全程使用Sixt自駕租車（10/15–10/18），巴爾斯塔到Svolvær的移動與還車皆由同一輛車完成，10/18 17:00前於Svolvær站還車，還車站距渡輪碼頭僅約75公尺。", related:"Sixt租車 Bodø → Svolvær（全程自駕）", suggest:"注意10/18當天需預留還車與步行至碼頭的時間，Havila Voyages渡輪出發時間建議再次確認。", level:"低"},
+  {date:"10/24（六）", title:"赫爾辛基↔塔林渡輪船票尚未預訂", desc:"10/24已改為搭渡輪至塔林（愛沙尼亞）一日遊，當日往返，但目前尚無實際船票訂購紀錄，僅為行程規劃。", related:"Helsinki ↔ Tallinn 渡輪（Tallink Silja／Viking Line／Eckerö Line）", suggest:"建議盡早預訂來回船票（旺季／假日班次可能額滿），並確認最早去程與最晚回程班次，預留港口報到與通關時間，攜帶護照以備查驗。", level:"中"},
+  {date:"10/21（三）", title:"✅ 已解除：特羅姆瑟→羅瓦涅米航班已確認", desc:"已確認搭乘 Finnair AY0542，10:30從特羅姆瑟起飛，12:50抵達羅瓦涅米，距飯店15:00入住尚有約2小時緩衝，銜接時間充裕。", related:"Finnair AY0542 特羅姆瑟 → 羅瓦涅米", suggest:"僅需注意特羅姆瑟機場退房與航班報到時間（國際航班建議提前2小時抵達機場）。", level:"低"},
+  {date:"10/13（二）", title:"慕尼黑轉機空檔較長", desc:"07:35抵達慕尼黑，19:50才搭乘LH2456飛往奧斯陸，轉機空檔近12小時。", related:"BR071抵達 → LH2456出發", suggest:"可考慮申根區短暫入境，安排慕尼黑市區半日遊（行李可寄放機場），或於機場貴賓室休息，注意兩張機票是否分開訂位、行李是否直掛。", level:"中"},
+  {date:"10/23（五）", title:"夜車抵達與飯店入住時間有空檔", desc:"VR夜臥鋪火車PYO266於06:27抵達赫爾辛基，但Bob W Helsinki City Centre飯店入住時間為15:00後，中間約有8-9小時空檔。", related:"VR Night Train PYO266 → Bob W Helsinki City Centre", suggest:"可安排寄放行李（車站或飯店）並規劃半日市區觀光，或於預訂時嘗試申請提早入住(subject to availability)。", level:"低"}
+];
+
+/* ---------- RENDER: DAILY PLAN ---------- */
+const dailyTimeline = document.getElementById("dailyTimeline");
+const dpEmpty = document.getElementById("dpEmpty");
+const locChips = document.getElementById("locChips");
+let locFilter = "all";
+
+const uniqueLocs = [...new Set(dailyPlan.map(d => d.locKey))];
+function buildLocChips(){
+  const allBtn = document.createElement("button");
+  allBtn.className = "chip active";
+  allBtn.textContent = "全部地點";
+  allBtn.dataset.loc = "all";
+  locChips.appendChild(allBtn);
+  uniqueLocs.forEach(loc => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = loc;
+    b.dataset.loc = loc;
+    locChips.appendChild(b);
+  });
+  locChips.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      locChips.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      locFilter = chip.dataset.loc;
+      renderDaily();
+    });
+  });
+}
+
+function renderDaily(){
+  const q = document.getElementById("dpSearch").value.trim().toLowerCase();
+  dailyTimeline.innerHTML = "";
+  let count = 0;
+  dailyPlan.forEach((d, idx) => {
+    const hay = (d.title + d.loc + d.meals.map(m=>m.name+m.desc).join(" ") + d.markets.map(m=>m.name).join(" ")).toLowerCase();
+    const matchesQuery = !q || hay.includes(q);
+    const matchesLoc = locFilter === "all" || d.locKey === locFilter;
+    if(!matchesQuery || !matchesLoc) return;
+    count++;
+
+    let hotelHtml = "";
+    if(d.flight){
+      const f = d.flight;
+      hotelHtml += `
+        <div class="hotel-line" style="border-left-color:var(--stamp);">
+          <span>✈️ <b>${f.airline} ${f.flightNo}</b>　${f.from} ${f.depart} → ${f.to} ${f.arrive}</span>
+          <span class="link-row">
+            <a href="${mapsLink(f.q)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          </span>
+        </div>`;
+    }
+    if(d.car){
+      const c = d.car;
+      hotelHtml += `
+        <div class="hotel-line" style="border-left-color:var(--olive);">
+          <span>🚗 <b>${c.company}</b>　${c.action}：${c.location}　${c.time}<br><span style="font-weight:400;">${c.detail}　｜　${c.conf}</span></span>
+          <span class="link-row">
+            <a href="${mapsLink(c.q)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          </span>
+        </div>`;
+    }
+    if(d.ferry){
+      const fr = d.ferry;
+      const isTrain = fr.company.includes("火車") || fr.company.includes("VR");
+      hotelHtml += `
+        <div class="hotel-line" style="border-left-color:var(--sea);">
+          <span>${isTrain ? "🚂" : "⛴️"} <b>${fr.company}</b>　${fr.route}　${fr.depart} → ${fr.arrive}<br><span style="font-weight:400;">${fr.detail}　｜　${fr.conf}</span></span>
+          <span class="link-row">
+            <a href="${mapsLink(fr.q)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          </span>
+        </div>`;
+    }
+    if(d.hotel){
+      const h = hotels[d.hotel] || {};
+      hotelHtml += `
+        <div class="hotel-line">
+          <span>🏨 <b>${d.hotel}</b></span>
+          <span class="link-row">
+            <a href="${siteLink(h.url, h.q)}" target="_blank" rel="noopener">🔗 官網／訂房</a>
+            <a href="${mapsLink(h.q||d.hotel)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          </span>
+        </div>`;
+    }
+    if(d.transport){
+      hotelHtml = `
+        <div class="hotel-line">
+          <span>🚌 <b>${d.transport}</b></span>
+          <span class="link-row">
+            <a href="${mapsLink(d.transportQ||d.transport)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          </span>
+        </div>` + hotelHtml;
+    }
+    if(d.note){
+      hotelHtml += `<div class="hotel-line" style="border-left-color:var(--stamp);background:#fbeee9;">${d.note}</div>`;
+    }
+
+    const mealsHtml = d.meals.map(m => `
+      <div class="meal-item">
+        <div class="meal-top"><span class="meal-tag">${m.tag}</span></div>
+        <div class="meal-text"><b>${m.name}</b> ${m.desc}</div>
+        <div class="link-row">
+          <a href="${siteLink(m.url, m.q)}" target="_blank" rel="noopener">🔗 官網／訂位</a>
+          <a href="${mapsLink(m.q)}" target="_blank" rel="noopener">🗺️ 地圖</a>
+          <a class="photo" href="${imgLink(m.q)}" target="_blank" rel="noopener">📷 照片參考</a>
+        </div>
+      </div>
+    `).join("");
+
+    const marketsHtml = d.markets.map(m => `<a class="market-chip" href="${mapsLink(m.q)}" target="_blank" rel="noopener">🛒 ${m.name}</a>`).join("");
+
+    const card = document.createElement("div");
+    card.className = "day-card";
+    card.innerHTML = `
+      <div class="day-node">Day<br>${idx+1}</div>
+      <div class="day-head">
+        <div>
+          <div class="day-date">${d.date}</div>
+          <div class="day-title">${d.title}</div>
+          <div class="day-loc">📍 <a href="${mapsLink(d.loc)}" target="_blank" rel="noopener">${d.loc}</a></div>
+        </div>
+      </div>
+      <div class="day-body">
+        ${hotelHtml}
+        <div class="section-label"><span class="ico">🍽</span>今日美食推薦</div>
+        <div class="meal-list">${mealsHtml}</div>
+        <div class="section-label"><span class="ico">🛒</span>採買補給超市</div>
+        <div class="market-list">${marketsHtml}</div>
+      </div>
+    `;
+    dailyTimeline.appendChild(card);
+  });
+  dpEmpty.style.display = count === 0 ? "block" : "none";
+}
+document.getElementById("dpSearch").addEventListener("input", renderDaily);
+
+/* ---------- RENDER: BUDGET ---------- */
+const budgetGrid = document.getElementById("budgetGrid");
+const bgEmpty = document.getElementById("bgEmpty");
+function renderBudget(){
+  const q = document.getElementById("bgSearch").value.trim().toLowerCase();
+  budgetGrid.innerHTML = "";
+  let count = 0;
+  budget.forEach(b => {
+    const hay = (b.name + b.conf + b.note).toLowerCase();
+    if(q && !hay.includes(q)) return;
+    count++;
+    const hotelKey = Object.keys(hotels).find(k => b.name.includes(k));
+    const h = hotelKey ? hotels[hotelKey] : null;
+    const card = document.createElement("div");
+    card.className = "bcard";
+    card.innerHTML = `
+      <div class="bcard-top">
+        <div class="bcard-name">${b.name}</div>
+        <div class="bcard-amt">TWD ${b.amount.toLocaleString()}</div>
+      </div>
+      <div class="bcard-fx">外幣金額：${b.fx}</div>
+      <div class="bcard-row"><b>付款方式/日期</b>${b.payment}</div>
+      <div class="bcard-row cancel"><b>免費取消期限</b><span>${b.cancel}</span></div>
+      <div class="bcard-row"><b>注意事項</b>${b.note}</div>
+      <div class="bcard-row"><b>訂單號</b>${b.conf}</div>
+      ${h ? `<a class="bcard-link" href="${siteLink(h.url,h.q)}" target="_blank" rel="noopener">🔗 飯店官網／訂房頁</a>` : ""}
+    `;
+    budgetGrid.appendChild(card);
+  });
+  bgEmpty.style.display = count === 0 ? "block" : "none";
+}
+document.getElementById("bgSearch").addEventListener("input", renderBudget);
+
+/* ---------- RENDER: PAYMENT TIMELINE ---------- */
+const pmTimeline = document.getElementById("pmTimeline");
+const pmEmpty = document.getElementById("pmEmpty");
+function renderPayment(){
+  const q = document.getElementById("pmSearch").value.trim().toLowerCase();
+  pmTimeline.innerHTML = "";
+  let count = 0;
+  paymentTimeline.forEach((p, idx) => {
+    const hay = (p.event + p.related + p.date).toLowerCase();
+    if(q && !hay.includes(q)) return;
+    count++;
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="node">${idx+1}</div>
+      <div class="card-head" style="border-bottom:none;">
+        <div>
+          <p class="place-name" style="font-size:15px;">${p.event}</p>
+          <div class="place-loc">${p.related}</div>
+        </div>
+        <div class="dates"><div class="range">${p.date}</div></div>
+      </div>
+    `;
+    pmTimeline.appendChild(card);
+  });
+  pmEmpty.style.display = count === 0 ? "block" : "none";
+}
+document.getElementById("pmSearch").addEventListener("input", renderPayment);
+
+/* ---------- RENDER: TRANSPORT ---------- */
+const transportGrid = document.getElementById("transportGrid");
+function renderTransport(){
+  transportGrid.innerHTML = "";
+  transport.forEach(t => {
+    const parts = t.route.split('→');
+    const card = document.createElement("div");
+    card.className = "tcard";
+    card.innerHTML = `
+      <div class="tcard-head">${t.mode}</div>
+      <div class="tcard-body">
+        <div class="route-line"><span>${parts[0].trim()}</span><span class="arrow">→</span><span>${parts[1] ? parts[1].trim() : ''}</span></div>
+        <div class="field"><div class="k">出發</div><div class="v">${t.depart}</div></div>
+        <div class="field"><div class="k">抵達</div><div class="v">${t.arrive}</div></div>
+        <div class="field"><div class="k">船名/車次</div><div class="v">${t.vessel}</div></div>
+        <div class="field"><div class="k">人數/艙房</div><div class="v">${t.cabin}</div></div>
+        <div class="field"><div class="k">訂單號/確認號</div><div class="v">${t.conf}</div></div>
+        <div class="link-row"><a href="${mapsLink(t.q)}" target="_blank" rel="noopener">🗺️ 地圖</a><a class="photo" href="${imgLink(t.q)}" target="_blank" rel="noopener">📷 照片參考</a></div>
+      </div>
+    `;
+    transportGrid.appendChild(card);
+  });
+}
+
+/* ---------- RENDER: FLIGHTS ---------- */
+const flightGrid = document.getElementById("flightGrid");
+function renderFlights(){
+  flightGrid.innerHTML = "";
+  flights.forEach(f => {
+    const card = document.createElement("div");
+    card.className = "tcard";
+    card.innerHTML = `
+      <div class="tcard-head">✈️ ${f.flightNo}　${f.airline}</div>
+      <div class="tcard-body">
+        <div class="route-line"><span>${f.from}</span><span class="arrow">→</span><span>${f.to}</span></div>
+        <div class="field"><div class="k">出發</div><div class="v">${f.depart}</div></div>
+        <div class="field"><div class="k">抵達</div><div class="v">${f.arrive}</div></div>
+        <div class="field"><div class="k">飛行時間</div><div class="v">${f.duration}</div></div>
+        <div class="field"><div class="k">機型／艙等</div><div class="v">${f.aircraft}　${f.cabin}</div></div>
+        <div class="field"><div class="k">訂位代號</div><div class="v">${f.conf}</div></div>
+        ${f.seats ? `<div class="field"><div class="k">座位分配</div><div class="v">${f.seats}</div></div>` : ""}
+        ${f.fareNote ? `<div class="field"><div class="k">票價備註</div><div class="v">${f.fareNote}</div></div>` : ""}
+        <div class="link-row"><a href="${mapsLink(f.q)}" target="_blank" rel="noopener">🗺️ 地圖</a><a class="photo" href="${imgLink(f.q)}" target="_blank" rel="noopener">📷 照片參考</a></div>
+      </div>
+    `;
+    flightGrid.appendChild(card);
+  });
+}
+
+
+const riskGrid = document.getElementById("riskGrid");
+let riskFilter = "all";
+const levelClass = {"高":"hi","中":"mid","低":"lo"};
+function renderRisk(){
+  riskGrid.innerHTML = "";
+  risks.forEach(r => {
+    if(riskFilter !== "all" && r.level !== riskFilter) return;
+    const cls = levelClass[r.level];
+    const card = document.createElement("div");
+    card.className = `rcard ${cls}`;
+    card.innerHTML = `
+      <div class="rcard-top">
+        <div class="rcard-title">${r.title}</div>
+        <span class="risk-badge ${cls}">${r.level}風險</span>
+      </div>
+      <div class="rcard-date">📅 ${r.date} ・ ${r.related}</div>
+      <div class="rcard-desc">${r.desc}</div>
+      <div class="rcard-suggest"><b>建議：</b>${r.suggest}</div>
+    `;
+    riskGrid.appendChild(card);
+  });
+}
+
+/* ---------- TABS ---------- */
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.querySelectorAll('.chip[data-group="risk"]').forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll('.chip[data-group="risk"]').forEach(c => c.classList.remove("active"));
+    chip.classList.add("active");
+    riskFilter = chip.dataset.filter;
+    renderRisk();
+  });
+});
+
+/* ---------- INIT ---------- */
+buildLocChips();
+renderDaily();
+renderFlights();
+renderBudget();
+renderPayment();
+renderTransport();
+renderRisk();
+</script>
+</body>
+</html>
